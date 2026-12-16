@@ -1,0 +1,118 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap');
+@import 'tailwindcss';
+
+@theme {
+  --color-ink: #102a2d;
+  --color-forest: #1d5a50;
+  --color-mint: #d8eee4;
+  --color-sand: #f6f4ef;
+  --color-amber: #e4a94b;
+  --color-coral: #d96c50;
+  --font-sans: 'DM Sans', sans-serif;
+}
+
+:root {
+  font-family: 'DM Sans', sans-serif;
+  color: #102a2d;
+  background: #fbfaf7;
+  font-synthesis: none;
+}
+body {
+  margin: 0;
+  min-width: 320px;
+}
+* {
+  box-sizing: border-box;
+}
+button,
+a,
+input,
+select,
+textarea {
+  -webkit-tap-highlight-color: transparent;
+}
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid #e4a94b;
+  outline-offset: 2px;
+}
+.display {
+  font-family: 'Space Grotesk', sans-serif;
+}
+@layer components {
+  .container-shell {
+    margin-left: auto;
+    margin-right: auto;
+    width: 100%;
+    max-width: 80rem;
+    padding-left: 1.25rem;
+    padding-right: 1.25rem;
+  }
+  .panel {
+    border: 1px solid rgb(16 42 45 / 0.1);
+    border-radius: 1rem;
+    background: white;
+  }
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 9999px;
+    background: #1d5a50;
+    padding: 0.75rem 1.25rem;
+    font-size: 0.875rem;
+    font-weight: 700;
+    color: white;
+    transition: 0.2s;
+  }
+  .btn-primary:hover {
+    background: #102a2d;
+  }
+  .btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border: 1px solid rgb(16 42 45 / 0.15);
+    border-radius: 9999px;
+    background: white;
+    padding: 0.75rem 1.25rem;
+    font-size: 0.875rem;
+    font-weight: 700;
+    color: #102a2d;
+  }
+  .btn-secondary:hover {
+    border-color: #1d5a50;
+    color: #1d5a50;
+  }
+  .eyebrow {
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+    color: #1d5a50;
+  }
+  .field {
+    margin-top: 0.5rem;
+    width: 100%;
+    border: 1px solid rgb(16 42 45 / 0.15);
+    border-radius: 0.75rem;
+    background: white;
+    padding: 0.75rem 1rem;
+    font-size: 0.875rem;
+    color: #102a2d;
+  }
+  .field::placeholder {
+    color: rgb(16 42 45 / 0.4);
+  }
+}
+@media (min-width: 640px) {
+  .container-shell {
+    padding-left: 2rem;
+    padding-right: 2rem;
+  }
+}

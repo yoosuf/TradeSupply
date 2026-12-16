@@ -1,0 +1,9 @@
+node_modules/
+.pnpm-store/
+dist/
+.cloudflare/
+.wrangler/
+.dev.vars*
+.env*
+test-results/
+playwright-report/

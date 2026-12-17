@@ -1,18 +1,5 @@
 import type { Business, Product, Warehouse } from '../types';
-import { imageFor } from '../lib/config';
 
-const photos = [
-  'photo-1542838132-92c53300491e',
-  'photo-1601050690597-df0568f70950',
-  'photo-1553530666-ba11a90a0868',
-  'photo-1592924357228-91a4daadcfea',
-  'photo-1600185365926-3a2ce3cdb9eb',
-  'photo-1587049352846-4a222e784d38',
-  'photo-1528825871115-3581a5387919',
-  'photo-1518843875459-f738682238a6',
-  'photo-1592924357228-91a4daadcfea',
-  'photo-1589923188900-85dae523342b',
-];
 const names = [
   'Premium Basmati Rice',
   'Ceylon Tea — Breakfast Blend',
@@ -42,7 +29,6 @@ export const products: Product[] = names.map((name, i) => ({
   sku: `TS-${String(1042 + i)}`,
   category: categories[i % categories.length],
   description: `Reliable wholesale stock for busy businesses. Carefully selected for consistent quality, shelf life, and everyday value.`,
-  image: imageFor(`${photos[i % photos.length]}`),
   price: [
     12800, 6900, 780, 2450, 4200, 5850, 3600, 9400, 2100, 1800, 1700, 2950, 7600, 3400, 5200, 4400,
     6300, 4800, 7600, 2900,

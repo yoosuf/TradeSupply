@@ -22,6 +22,7 @@ The current structure is intentionally incremental: shared routing, layout, auth
 - `src/app/router.ts`: application router entry point.
 - `src/app/routing.tsx`: typed Link, Navigate, params, and navigation adapters.
 - `src/components/layout/SiteShell.tsx`: shared header, footer, mobile navigation, and page layout.
+- `src/components/ProductArt.tsx`: reusable inline SVG product illustrations with brand-aligned tones, replacing external stock imagery.
 - `src/features/authentication/validation.ts`: Zod schemas and form contracts for email magic links and registration.
 - `src/services/pricing.ts`: quantity slab calculation and cart totals.
 - `src/services/transport.ts`: quantity-based delivery fees.
@@ -38,7 +39,7 @@ TanStack Router owns route matching, protected view composition, intent preloadi
 
 ## Design system
 
-Tailwind tokens are defined in `tailwind.config.ts` and reinforced by CSS variables in `src/index.css`. The visual language is warm white, ink navy, forest green, and amber accents, with rounded panels, thin borders, controlled shadows, and consistent focus rings.
+Tailwind tokens and reusable component classes are defined in `src/index.css`. The visual language is a clean enterprise palette — ink navy, forest green, cool neutrals, and amber accents — with structured panels, thin borders, controlled shadows, tabular numbers, and consistent focus rings.
 
 ## Extension points
 

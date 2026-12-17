@@ -65,12 +65,16 @@ import {
 
 function Breadcrumb({ items }: { items: Array<{ label: string; to?: string }> }) {
   return (
-    <div
+    <nav
       aria-label="Breadcrumb"
       className="flex flex-wrap items-center gap-2 text-xs font-semibold text-muted"
     >
       {items.map((item, i) => (
-        <span key={`${item.label}-${i}`} className="flex items-center gap-2">
+          <span
+            key={`${item.label}-${i}`}
+            className="flex items-center gap-2"
+            aria-current={!item.to ? 'page' : undefined}
+          >
           {i > 0 && <ChevronRight size={13} className="text-ink/25" />}
           {item.to ? (
             <Link className="transition hover:text-forest" to={item.to}>
@@ -81,7 +85,7 @@ function Breadcrumb({ items }: { items: Array<{ label: string; to?: string }> })
           )}
         </span>
       ))}
-    </div>
+    </nav>
   );
 }
 
@@ -394,7 +398,11 @@ function ProductCard({ productId }: { productId: string }) {
   const add = useTradeStore((s) => s.addToCart);
   return (
     <article className="panel panel-lift group flex h-full flex-col overflow-hidden">
-      <Link to={`/products/${product.id}`} className="relative block overflow-hidden bg-sand">
+      <Link
+        to={`/products/${product.id}`}
+        aria-label={`View ${product.name}`}
+        className="relative block overflow-hidden bg-sand"
+      >
         <ProductArt
           product={product}
           className="h-52 w-full transition duration-500 group-hover:scale-105"
@@ -435,6 +443,7 @@ function ProductCard({ productId }: { productId: string }) {
           </div>
           {user ? (
             <button
+              type="button"
               aria-label={`Add ${product.name} to cart`}
               onClick={() => add(product.id, product.moq)}
               className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-mint text-forest transition hover:bg-forest hover:text-white"
@@ -482,7 +491,7 @@ function ListProduct({ productId }: { productId: string }) {
       <div className="flex items-center justify-between gap-5 border-t border-line pt-4 sm:flex-col sm:items-end sm:border-0 sm:pt-0">
         <b className="text-forest">{user ? money(p.price) : 'Sign in to view price'}</b>
         {user ? (
-          <button className="btn-primary px-4 py-2" onClick={() => add(p.id, p.moq)}>
+          <button type="button" className="btn-primary px-4 py-2" onClick={() => add(p.id, p.moq)}>
             Add to order
           </button>
         ) : (
@@ -561,9 +570,11 @@ function Catalogue() {
                   Categories
                 </p>
               </div>
-              <div className="grid gap-1 p-3">
+              <div className="grid gap-1 p-3" role="group" aria-label="Filter by category">
                 {['All', ...categoriesList].map((c) => (
                   <button
+                    type="button"
+                    aria-pressed={category === c}
                     key={c}
                     onClick={() => setCategory(c)}
                     className={`flex items-center justify-between rounded-lg px-3 py-2.5 text-left text-sm font-semibold transition ${
@@ -604,6 +615,7 @@ function Catalogue() {
                 />
                 <input
                   className="field mt-0 pl-10"
+                  id="catalogue-search"
                   aria-label="Search products"
                   placeholder="Search products or SKU"
                   value={query}
@@ -611,6 +623,7 @@ function Catalogue() {
                 />
               </div>
               <select
+                id="catalogue-sort"
                 aria-label="Sort products"
                 className="field mt-0 sm:w-48"
                 value={sort}
@@ -621,7 +634,9 @@ function Catalogue() {
                 <option value="price-high">Price: high to low</option>
               </select>
               <button
+                type="button"
                 aria-label="Toggle list view"
+                aria-pressed={list}
                 onClick={() => setList(!list)}
                 className={`grid h-11 w-11 shrink-0 place-items-center rounded-lg border transition ${
                   list
@@ -633,9 +648,15 @@ function Catalogue() {
               </button>
             </div>
 
-            <div className="mt-4 flex gap-2 overflow-x-auto pb-1 lg:hidden">
+            <div
+              className="mt-4 flex gap-2 overflow-x-auto pb-1 lg:hidden"
+              role="group"
+              aria-label="Filter by category"
+            >
               {['All', ...categoriesList].map((c) => (
                 <button
+                  type="button"
+                  aria-pressed={category === c}
                   key={c}
                   onClick={() => setCategory(c)}
                   className={`whitespace-nowrap rounded-full px-4 py-2 text-xs font-bold transition ${
@@ -650,9 +671,12 @@ function Catalogue() {
             </div>
 
             <div className="mt-5 flex items-center justify-between text-xs font-semibold text-muted">
-              <span className="num">Showing {shown.length} products</span>
+              <span className="num" role="status" aria-live="polite">
+                Showing {shown.length} products
+              </span>
               {(category !== 'All' || query) && (
                 <button
+                  type="button"
                   className="font-bold text-forest hover:underline"
                   onClick={() => {
                     setCategory('All');
@@ -817,6 +841,7 @@ function ProductDetail() {
                 <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
                   <div className="flex h-12 items-center rounded-lg border border-line">
                     <button
+                      type="button"
                       className="grid h-full w-11 place-items-center text-muted transition hover:text-forest"
                       aria-label="Decrease quantity"
                       onClick={() => setQuantity(Math.max(p.moq, quantity - 1))}
@@ -825,6 +850,7 @@ function ProductDetail() {
                     </button>
                     <span className="num min-w-10 text-center font-bold">{quantity}</span>
                     <button
+                      type="button"
                       className="grid h-full w-11 place-items-center text-muted transition hover:text-forest"
                       aria-label="Increase quantity"
                       onClick={() => setQuantity(Math.min(p.stock, quantity + 1))}
@@ -832,7 +858,11 @@ function ProductDetail() {
                       <ChevronRight size={17} />
                     </button>
                   </div>
-                  <button className="btn-primary h-12 flex-1" onClick={() => add(p.id, quantity)}>
+                  <button
+                    type="button"
+                    className="btn-primary h-12 flex-1"
+                    onClick={() => add(p.id, quantity)}
+                  >
                     Add {quantity} to order <ShoppingBag size={17} />
                   </button>
                 </div>
@@ -973,6 +1003,7 @@ function Cart() {
                         </p>
                       </div>
                       <button
+                        type="button"
                         onClick={() => removeFromCart(product.id)}
                         aria-label={`Remove ${product.name}`}
                         className="text-ink/40 transition hover:text-coral"
@@ -983,6 +1014,8 @@ function Cart() {
                     <div className="mt-3 flex flex-wrap items-center justify-between gap-3 sm:mt-4">
                       <div className="flex items-center rounded-lg border border-line">
                         <button
+                          type="button"
+                          aria-label={`Decrease ${product.name} quantity`}
                           className="px-3 py-1.5 text-muted transition hover:text-forest"
                           onClick={() =>
                             updateQuantity(product.id, Math.max(product.moq, quantity - 1))
@@ -994,6 +1027,8 @@ function Cart() {
                           {quantity}
                         </span>
                         <button
+                          type="button"
+                          aria-label={`Increase ${product.name} quantity`}
                           className="px-3 py-1.5 text-muted transition hover:text-forest"
                           onClick={() => updateQuantity(product.id, quantity + 1)}
                         >
@@ -1160,14 +1195,19 @@ function Login() {
                     Business email
                     <input
                       className="field"
+                      id="login-email"
                       type="email"
                       autoComplete="email"
                       placeholder="you@business.com"
+                      aria-invalid={errors.email ? 'true' : 'false'}
+                      aria-describedby={errors.email ? 'login-email-error' : undefined}
                       {...registerField('email')}
                     />
                   </label>
                   {errors.email && (
-                    <p className="mt-3 text-sm text-coral">{errors.email.message}</p>
+                    <p id="login-email-error" className="mt-3 text-sm text-coral" role="alert">
+                      {errors.email.message}
+                    </p>
                   )}
                   <button className="btn-primary mt-6 w-full" type="submit">
                     Send magic link <Mail size={17} />
@@ -1182,10 +1222,11 @@ function Login() {
                   <p className="mt-3 text-sm leading-6 text-muted">
                     A simulated magic link was sent to <b className="text-ink">{magicLinkEmail}</b>.
                   </p>
-                  <button className="btn-primary mt-6 w-full" onClick={completeMagicLink}>
+                  <button className="btn-primary mt-6 w-full" type="button" onClick={completeMagicLink}>
                     Open simulated magic link <ArrowRight size={17} />
                   </button>
                   <button
+                    type="button"
                     className="mt-4 text-sm font-bold text-forest"
                     onClick={() => setMagicLinkSent(false)}
                   >
@@ -1234,7 +1275,11 @@ function Register() {
   if (submitted)
     return (
       <Layout>
-        <div className="container-shell grid min-h-[650px] place-items-center py-14">
+        <div
+          className="container-shell grid min-h-[650px] place-items-center py-14"
+          role="status"
+          aria-live="polite"
+        >
           <div className="max-w-md text-center">
             <span className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-mint text-forest">
               <Check size={30} />
@@ -1353,11 +1398,25 @@ function Field({
   registration?: UseFormRegisterReturn;
   error?: string;
 }) {
+  const fieldId = registration?.name;
+  const errorId = error && fieldId ? `${fieldId}-error` : undefined;
   return (
     <label className="text-sm font-bold">
       {label}
-      <input className="field" type={type} placeholder={placeholder} {...registration} />
-      {error && <span className="mt-1 block text-xs font-normal text-coral">{error}</span>}
+      <input
+        className="field"
+        id={fieldId}
+        type={type}
+        placeholder={placeholder}
+        aria-invalid={error ? 'true' : 'false'}
+        aria-describedby={errorId}
+        {...registration}
+      />
+      {error && (
+        <span id={errorId} className="mt-1 block text-xs font-normal text-coral" role="alert">
+          {error}
+        </span>
+      )}
     </label>
   );
 }
@@ -1414,6 +1473,8 @@ function Checkout() {
               {steps.map((label, i) => (
                 <button
                   key={label}
+                  type="button"
+                  aria-current={step === i + 1 ? 'step' : undefined}
                   onClick={() => i + 1 < step && setStep(i + 1)}
                   className={`border-b-2 px-3 py-4 text-left text-[11px] font-bold transition sm:px-5 sm:text-sm ${
                     step === i + 1
@@ -1482,7 +1543,11 @@ function Checkout() {
                       />
                     </label>
                   )}
-                  <button className="btn-primary mt-8 w-full sm:w-auto" onClick={() => setStep(2)}>
+                  <button
+                    type="button"
+                    className="btn-primary mt-8 w-full sm:w-auto"
+                    onClick={() => setStep(2)}
+                  >
                     Continue to payment <ArrowRight size={17} />
                   </button>
                 </>
@@ -1532,10 +1597,14 @@ function Checkout() {
                     </div>
                   )}
                   <div className="mt-8 flex flex-wrap gap-3">
-                    <button className="btn-secondary" onClick={() => setStep(1)}>
+                    <button type="button" className="btn-secondary" onClick={() => setStep(1)}>
                       Back
                     </button>
-                    <button className="btn-primary flex-1 sm:flex-none" onClick={() => setStep(3)}>
+                    <button
+                      type="button"
+                      className="btn-primary flex-1 sm:flex-none"
+                      onClick={() => setStep(3)}
+                    >
                       Review order <ArrowRight size={17} />
                     </button>
                   </div>
@@ -1571,10 +1640,10 @@ function Checkout() {
                     </div>
                   </div>
                   <div className="mt-8 flex flex-wrap gap-3">
-                    <button className="btn-secondary" onClick={() => setStep(2)}>
+                    <button type="button" className="btn-secondary" onClick={() => setStep(2)}>
                       Back
                     </button>
-                    <button className="btn-primary flex-1" onClick={submit}>
+                    <button type="button" className="btn-primary flex-1" onClick={submit}>
                       Confirm order <Check size={17} />
                     </button>
                   </div>
@@ -1608,6 +1677,8 @@ function Option({
 }) {
   return (
     <button
+      type="button"
+      aria-pressed={active}
       onClick={onClick}
       className={`rounded-xl border p-5 text-left transition ${
         active ? 'border-forest bg-mint/40 shadow-sm' : 'border-line hover:border-forest/50'
@@ -1630,6 +1701,8 @@ function PaymentOption(props: {
 }) {
   return (
     <button
+      type="button"
+      aria-pressed={props.active}
       onClick={props.onClick}
       className={`flex items-center gap-4 rounded-xl border p-4 text-left transition ${
         props.active ? 'border-forest bg-mint/40' : 'border-line hover:border-forest/50'
@@ -1692,7 +1765,7 @@ function Confirmation() {
 }
 
 function Dashboard() {
-  const { user, orders, logout } = useTradeStore();
+  const { user, orders } = useTradeStore();
   if (!user) return <Navigate to="/login" />;
   const links = [
     { label: 'Overview', to: '/dashboard', icon: <LayoutDashboard size={17} />, active: true },
@@ -1710,14 +1783,6 @@ function Dashboard() {
               Good morning, {user.contactName.split(' ')[0]}.
             </h1>
             <p className="mt-3 text-sm text-muted">Here’s the latest from {user.businessName}.</p>
-          </div>
-          <div className="flex flex-wrap gap-3">
-            <Link className="btn-primary" to="/catalogue">
-              New order <Plus size={17} />
-            </Link>
-            <button className="btn-secondary" onClick={logout}>
-              Sign out
-            </button>
           </div>
         </div>
 
@@ -1895,6 +1960,7 @@ function OrderRow({ order }: { order: Order }) {
         </div>
         <span className="badge badge-forest">{order.status}</span>
         <button
+          type="button"
           className="btn-secondary px-3 py-2 text-xs"
           onClick={() => {
             reorder(order.id);
@@ -1981,6 +2047,9 @@ function Admin() {
 
   return (
     <div className="min-h-screen bg-sand">
+      <a className="skip-link" href="#admin-main-content">
+        Skip to main content
+      </a>
       <div className="border-b border-line bg-ink text-white">
         <div className="container-shell flex min-h-16 flex-wrap items-center justify-between gap-3 py-3 sm:h-16 sm:flex-nowrap sm:py-0">
           <Link to="/" className="display flex min-w-0 items-center gap-2 font-extrabold">
@@ -2002,10 +2071,12 @@ function Admin() {
       <div className="container-shell grid gap-8 py-10 lg:grid-cols-[230px_1fr]">
         <aside>
           <p className="eyebrow">Control centre</p>
-          <div className="mt-5 grid gap-1">
+          <nav className="mt-5 grid gap-1" aria-label="Supplier console sections">
             {navigation.map((item) => (
               <button
                 key={item.id}
+                type="button"
+                aria-current={section === item.id ? 'page' : undefined}
                 onClick={() => {
                   setSection(item.id);
                   setNotice('');
@@ -2023,7 +2094,7 @@ function Admin() {
                 {item.id === 'businesses' && <span className="badge badge-amber">3</span>}
               </button>
             ))}
-          </div>
+          </nav>
           <div className="panel mt-6 hidden p-4 lg:block">
             <p className="flex items-center gap-2 text-xs font-bold text-forest">
               <ShieldCheck size={15} /> Demo environment
@@ -2034,7 +2105,7 @@ function Admin() {
           </div>
         </aside>
 
-        <main className="min-w-0">
+        <main id="admin-main-content" className="min-w-0">
           <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
             <div>
               <span className="eyebrow">Supplier console</span>
@@ -2048,6 +2119,7 @@ function Admin() {
               </p>
             </div>
             <button
+              type="button"
               className="btn-secondary"
               onClick={() => {
                 reset();
@@ -2147,14 +2219,15 @@ function Admin() {
               <h2 className="display text-2xl font-extrabold">Customer orders</h2>
               {orders.length ? (
                 <div className="panel mt-5 overflow-x-auto">
-                  <table className="w-full min-w-[640px] text-left text-sm">
+              <table className="w-full min-w-[640px] text-left text-sm">
+                    <caption className="sr-only">Customer orders</caption>
                     <thead className="border-b border-line bg-white text-[11px] font-extrabold uppercase tracking-wider text-muted">
                       <tr>
-                        <th className="px-4 py-3">Reference</th>
-                        <th className="px-4 py-3">Date</th>
-                        <th className="px-4 py-3">Payment</th>
-                        <th className="px-4 py-3">Status</th>
-                        <th className="px-4 py-3 text-right">Total</th>
+                        <th scope="col" className="px-4 py-3">Reference</th>
+                        <th scope="col" className="px-4 py-3">Date</th>
+                        <th scope="col" className="px-4 py-3">Payment</th>
+                        <th scope="col" className="px-4 py-3">Status</th>
+                        <th scope="col" className="px-4 py-3 text-right">Total</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -2197,6 +2270,7 @@ function Admin() {
                     <b className="mt-4 block text-sm">{name}</b>
                     <p className="mt-1 text-xs text-muted">Awaiting verification</p>
                     <button
+                      type="button"
                       className="btn-secondary mt-4 w-full py-2 text-xs"
                       onClick={() => setNotice('Demo: business approvals are simulated.')}
                     >

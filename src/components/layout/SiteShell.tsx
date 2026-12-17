@@ -1,14 +1,36 @@
-import { useState } from 'react';
-import { CircleUserRound, Leaf, Mail, Menu, Phone, ShoppingBag, X } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import {
+  ChevronDown,
+  CircleUserRound,
+  Leaf,
+  Mail,
+  Menu,
+  Phone,
+  ShoppingBag,
+  X,
+} from 'lucide-react';
 import { brand } from '../../lib/config';
 import { Link } from '../../app/routing';
 import { useTradeStore } from '../../stores/useTradeStore';
 
 export function Header() {
   const [open, setOpen] = useState(false);
+  const [accountOpen, setAccountOpen] = useState(false);
+  const accountMenuRef = useRef<HTMLDivElement>(null);
   const { user, cart, logout } = useTradeStore();
   const closeMenu = () => setOpen(false);
   const itemCount = cart.reduce((total, line) => total + line.quantity, 0);
+
+  useEffect(() => {
+    if (!accountOpen) return;
+    const closeAccountMenu = (event: PointerEvent) => {
+      if (!accountMenuRef.current?.contains(event.target as Node)) {
+        setAccountOpen(false);
+      }
+    };
+    document.addEventListener('pointerdown', closeAccountMenu);
+    return () => document.removeEventListener('pointerdown', closeAccountMenu);
+  }, [accountOpen]);
 
   return (
     <>
@@ -34,7 +56,7 @@ export function Header() {
       </div>
 
       <header className="sticky top-0 z-40 border-b border-line bg-white/95 backdrop-blur">
-        <div className="container-shell flex h-[76px] items-center justify-between gap-4">
+        <div className="container-shell relative flex h-[76px] items-center justify-between gap-4">
           <Link
             to="/"
             className="flex items-center gap-3"
@@ -56,11 +78,13 @@ export function Header() {
           </Link>
 
           <nav
+            id="primary-navigation"
+            aria-label="Primary navigation"
             className={`${
               open
                 ? 'absolute left-0 right-0 top-full flex flex-col border-b border-line bg-white px-5 py-6 shadow-xl'
                 : 'hidden'
-            } gap-1 lg:static lg:flex lg:flex-row lg:items-center lg:gap-1 lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none`}
+            } gap-1 lg:absolute lg:left-1/2 lg:top-1/2 lg:flex lg:-translate-x-1/2 lg:-translate-y-1/2 lg:flex-row lg:items-center lg:gap-1 lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none`}
           >
             <Link className="nav-link" to="/catalogue" onClick={closeMenu}>
               Catalogue
@@ -75,42 +99,91 @@ export function Header() {
               Contact
             </Link>
             <span className="my-2 hidden h-5 w-px bg-line lg:mx-2 lg:block" />
-            <Link
-              className="nav-link flex items-center gap-2"
-              to={user ? '/dashboard' : '/login'}
-              onClick={closeMenu}
-            >
-              <CircleUserRound size={16} />
-              {user ? user.businessName : 'Business login'}
-            </Link>
-            {user && (
-              <>
-                <Link
-                  className="nav-link font-bold text-forest"
-                  to="/catalogue"
-                  onClick={closeMenu}
-                >
-                  New order
-                </Link>
-                <button
-                  className="nav-link text-left"
-                  onClick={() => {
-                    logout();
-                    closeMenu();
-                  }}
-                >
-                  Sign out
-                </button>
-              </>
-            )}
             {!user && (
-              <Link className="btn-primary mt-3 lg:ml-3 lg:mt-0" to="/register" onClick={closeMenu}>
-                Open an account
+              <Link
+                className="nav-link flex items-center gap-2"
+                to="/login"
+                onClick={closeMenu}
+              >
+                <CircleUserRound size={16} />
+                Business login
               </Link>
             )}
           </nav>
 
           <div className="flex items-center gap-2.5">
+            {user && (
+              <div ref={accountMenuRef} className="relative">
+                <button
+                  type="button"
+                  className="nav-link flex max-w-full items-center gap-2"
+                  aria-controls="account-menu"
+                  aria-expanded={accountOpen}
+                  aria-haspopup="menu"
+                  onClick={() => setAccountOpen((current) => !current)}
+                >
+                  <CircleUserRound size={16} />
+                  <span className="max-w-44 truncate">{user.businessName}</span>
+                  <ChevronDown
+                    size={15}
+                    className={`transition-transform ${accountOpen ? 'rotate-180' : ''}`}
+                  />
+                </button>
+                {accountOpen && (
+                  <div
+                    id="account-menu"
+                    role="menu"
+                    className="absolute right-0 top-full z-50 mt-2 min-w-44 rounded-xl border border-line bg-white p-1.5 shadow-xl"
+                  >
+                    <Link
+                      role="menuitem"
+                      className="block rounded-lg px-3 py-2 text-sm font-bold text-forest transition hover:bg-mint"
+                      to="/catalogue"
+                      onClick={() => {
+                        setAccountOpen(false);
+                        closeMenu();
+                      }}
+                    >
+                      New order
+                    </Link>
+                    <Link
+                      role="menuitem"
+                      className="block rounded-lg px-3 py-2 text-sm font-semibold text-muted transition hover:bg-mint hover:text-ink"
+                      to="/dashboard"
+                      onClick={() => {
+                        setAccountOpen(false);
+                        closeMenu();
+                      }}
+                    >
+                      Edit profile
+                    </Link>
+                    <Link
+                      role="menuitem"
+                      className="block rounded-lg px-3 py-2 text-sm font-semibold text-muted transition hover:bg-mint hover:text-ink"
+                      to="/dashboard"
+                      onClick={() => {
+                        setAccountOpen(false);
+                        closeMenu();
+                      }}
+                    >
+                      Account settings
+                    </Link>
+                    <button
+                      type="button"
+                      role="menuitem"
+                      className="block w-full rounded-lg px-3 py-2 text-left text-sm font-semibold text-muted transition hover:bg-mint hover:text-ink"
+                      onClick={() => {
+                        logout();
+                        setAccountOpen(false);
+                        closeMenu();
+                      }}
+                    >
+                      Sign out
+                    </button>
+                  </div>
+                )}
+              </div>
+            )}
             <Link
               aria-label="Cart"
               to="/cart"
@@ -124,9 +197,11 @@ export function Header() {
               )}
             </Link>
             <button
+              type="button"
               className="grid h-11 w-11 place-items-center rounded-xl border border-line bg-white transition hover:border-forest hover:text-forest lg:hidden"
               onClick={() => setOpen(!open)}
               aria-label="Toggle menu"
+              aria-controls="primary-navigation"
               aria-expanded={open}
             >
               {open ? <X size={19} /> : <Menu size={19} />}
@@ -246,8 +321,11 @@ export function Footer() {
 export function Layout({ children }: { children: React.ReactNode }) {
   return (
     <>
+      <a className="skip-link" href="#main-content">
+        Skip to main content
+      </a>
       <Header />
-      <main>{children}</main>
+      <main id="main-content">{children}</main>
       <Footer />
     </>
   );
